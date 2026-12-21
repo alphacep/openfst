@@ -531,7 +531,14 @@ class LabelReachable {
     aiter->SetFlags(reach_fst_input_ ? kArcILabelValue : kArcOLabelValue,
                     kArcValueFlags);
 
-    // Quick matching first
+    // Quick matching first. An empty range has no arc to look at: reading
+    // position aiter_end would be past the end of the arc array.
+    if (aiter_begin >= aiter_end) {
+      aiter->Seek(aiter_begin);
+      aiter->SetFlags(kArcValueFlags, kArcValueFlags);
+      return aiter_begin;
+    }
+
     ssize_t first_low = aiter_begin;
     aiter->Seek(first_low);
     auto val = aiter->Value();
@@ -542,7 +549,7 @@ class LabelReachable {
       return first_low;
     }
 
-    if (aiter_begin < aiter_end) {
+    if (aiter_begin + 1 < aiter_end) {
       ssize_t second_low = aiter_begin + 1;
       aiter->Seek(second_low);
       auto val = aiter->Value();
